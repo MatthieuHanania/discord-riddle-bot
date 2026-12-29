@@ -30,7 +30,7 @@ class GeneralCog(commands.Cog, name="Général"):
         embed = discord.Embed(
             title="🤖 **RiddleBot — Guide & Commandes**",
             description=(
-                "Bienvenue sur **RiddleBot** ! Un bot moderne d'énigmes interactives et de divertissement.\n"
+                "Bienvenue sur **RiddleBot** ! Un bot moderne d'énigmes interactives.\n"
                 "Toutes les fonctionnalités s'utilisent via les commandes slash (`/`)."
             ),
             color=discord.Color.blue(),
@@ -39,11 +39,12 @@ class GeneralCog(commands.Cog, name="Général"):
         embed.add_field(
             name="🧩 1. Énigmes interactives",
             value=(
-                "• `/riddle` : Affiche l'énigme active et notifie les joueurs ciblés.\n"
-                "• **Boutons interactifs** : Définition, Indicateurs, Fodder et Réponse discrète !\n"
+                "• `/riddle` : Affiche l'énigme active avec le nombre de lettres — ex. `(5)` ou `(5, 3)` — et notifie les joueurs ciblés.\n"
+                "• **Modes** : **Classique** (`Définition`, `Indicateurs`, `Fodder`) ou **Double définition** (`Définition 1`, `Définition 2`).\n"
+                "• **Boutons interactifs** : Indices sans spoiler et réponse discrète !\n"
                 "• `/answer <texte>` : Soumet une réponse directement par commande.\n"
-                "• `/riddle_set` : Configure une énigme complète avec ses indices.\n"
-                "• `/riddle_edit` : Modifie dynamiquement les indices (fodder, indicateurs, etc.)."
+                "• `/riddle_set [mode]` : Configure une nouvelle énigme (Classique ou Double définition).\n"
+                "• `/riddle_edit [mode]` : Modifie l'énigme actuelle ou change de mode en direct."
             ),
             inline=False,
         )
@@ -60,13 +61,7 @@ class GeneralCog(commands.Cog, name="Général"):
         )
 
         embed.add_field(
-            name="🔥 3. Fun & Clash",
-            value="• `/roast @Membre` : Envoie une punchline amicale et percutante !",
-            inline=False,
-        )
-
-        embed.add_field(
-            name="⚙️ 4. Diagnostic & Admin",
+            name="⚙️ 3. Diagnostic & Admin",
             value=(
                 "• `/ping` : Affiche la latence du bot et l'état de connexion.\n"
                 "• `!sync` : Force la synchronisation des commandes slash."

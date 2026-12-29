@@ -8,9 +8,9 @@ from discord import app_commands
 from discord.ext import commands
 
 from src.config import config
-from src.services.roast_service import RoastService
 from src.services.storage import StorageService
 from src.ui.riddle_views import RiddleView
+from src.utils.riddle import RIDDLE_TYPE_CLASSIC, RIDDLE_TYPE_DOUBLE_DEF
 
 logger = logging.getLogger("riddlebot.bot")
 
@@ -18,12 +18,11 @@ INITIAL_EXTENSIONS = [
     "src.cogs.general",
     "src.cogs.riddle",
     "src.cogs.spy",
-    "src.cogs.roast",
 ]
 
 
 class RiddleBot(commands.Bot):
-    """Modern modular Discord Bot managing riddles, target tracking, and roasts."""
+    """Modern modular Discord Bot managing riddles and target tracking."""
 
     def __init__(self) -> None:
         intents = discord.Intents.default()
@@ -36,7 +35,6 @@ class RiddleBot(commands.Bot):
         )
 
         self.storage = StorageService()
-        self.roasts = RoastService()
 
     async def setup_hook(self) -> None:
         """Called before the bot logs in. Loads cogs, persistent views, and syncs tree."""
@@ -51,7 +49,8 @@ class RiddleBot(commands.Bot):
                 logger.error("Failed to load extension %s: %s", extension, e, exc_info=True)
 
         # Register persistent UI views so buttons work even after a restart
-        self.add_view(RiddleView(self))
+        self.add_view(RiddleView(self, riddle_type=RIDDLE_TYPE_CLASSIC))
+        self.add_view(RiddleView(self, riddle_type=RIDDLE_TYPE_DOUBLE_DEF))
 
         # Register tree error handler
         self.tree.on_error = self.on_app_command_error
