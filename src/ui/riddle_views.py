@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 import discord
 
+from src.utils.riddle import format_riddle_display
+
 if TYPE_CHECKING:
     from src.bot import RiddleBot
 
@@ -114,7 +116,7 @@ class RiddleConfigModal(discord.ui.Modal):
         embed = discord.Embed(
             title=embed_title,
             description=(
-                f"**Énoncé :**\n>>> {texte}\n\n"
+                f"**Énoncé :**\n>>> {format_riddle_display(texte, reponse)}\n\n"
                 f"🤫 **Réponse secrète :** ||`{reponse}`||\n"
                 f"📖 **Définition :** {definition or '*(Aucune)*'}\n"
                 f"🔍 **Indicateurs :** {indicateurs or '*(Aucun)*'}\n"
@@ -299,7 +301,8 @@ class RiddleView(discord.ui.View):
                 "2. **Ciblage :** Seuls les joueurs ajoutés à la liste cible (`/spy add @Joueur`) doivent répondre.\n"
                 "3. **Répondre discrètement :** Cliquez sur le bouton vert **🔑 Proposer une réponse**.\n"
                 "4. **Anti-Triche :** Votre proposition s'ouvre dans une fenêtre privée pop-up : personne d'autre ne voit vos essais.\n"
-                "5. **Victoire :** Dès que vous trouvez le mot juste, vous êtes retiré de la liste cible et le serveur est notifié !"
+                "5. **Longueur de la réponse :** Le nombre entre parenthèses après l'énoncé — ex. `(5)` ou `(5, 3)` — indique le nombre de lettres de chaque mot.\n"
+                "6. **Victoire :** Dès que vous trouvez le mot juste, vous êtes retiré de la liste cible et le serveur est notifié !"
             ),
             color=discord.Color.blue(),
         )

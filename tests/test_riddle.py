@@ -10,8 +10,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import discord
 
+from src.cogs.riddle import RiddleCog
 from src.services.storage import StorageService
 from src.ui.riddle_views import RiddleConfigModal, RiddleView
+from src.utils.riddle import format_answer_enumeration, format_riddle_display
 
 
 class TestRiddleStorage(unittest.IsolatedAsyncioTestCase):
@@ -181,6 +183,63 @@ class TestRiddleView(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(edit_modal.definition_input.default, "9-12")
         self.assertEqual(edit_modal.indicators_input.default, "- and +")
         self.assertEqual(edit_modal.fodder_input.default, "12, 55, n")
+
+
+class TestRiddleFormatting(unittest.TestCase):
+    """Tests for answer enumeration and riddle display formatting."""
+
+    def test_format_answer_enumeration(self) -> None:
+        self.assertEqual(format_answer_enumeration("kayak"), "(5)")
+        self.assertEqual(format_answer_enumeration("petit ami"), "(5, 3)")
+        self.assertEqual(format_answer_enumeration("le petit prince"), "(2, 5, 6)")
+        self.assertEqual(format_answer_enumeration("  petit   ami  "), "(5, 3)")
+        self.assertEqual(format_answer_enumeration("été"), "(3)")
+        self.assertEqual(format_answer_enumeration("l'eau"), "(4)")
+        self.assertEqual(format_answer_enumeration("arc-en-ciel"), "(3-2-4)")
+        self.assertEqual(format_answer_enumeration(""), "")
+        self.assertEqual(format_answer_enumeration("   "), "")
+        self.assertEqual(format_answer_enumeration("..."), "")
+
+    def test_format_riddle_display(self) -> None:
+        self.assertEqual(
+            format_riddle_display("Petit bateau, palindrome", "kayak"),
+            '"Petit bateau, palindrome" (5)',
+        )
+        self.assertEqual(
+            format_riddle_display("Indice multi-mots", "petit ami"),
+            '"Indice multi-mots" (5, 3)',
+        )
+        self.assertEqual(
+            format_riddle_display("Sans réponse", ""),
+            '"Sans réponse"',
+        )
+
+    def test_build_riddle_embed_includes_enumeration(self) -> None:
+        cog = RiddleCog(MagicMock())
+
+        embed_single = cog.build_riddle_embed(
+            {
+                "riddle_text": "Petit bateau, palindrome",
+                "riddle_answer": "kayak",
+                "target_user_ids": [],
+            }
+        )
+        self.assertEqual(
+            embed_single.description,
+            '>>> ### "Petit bateau, palindrome" (5)',
+        )
+
+        embed_multi = cog.build_riddle_embed(
+            {
+                "riddle_text": "Indice multi-mots",
+                "riddle_answer": "petit ami",
+                "target_user_ids": [],
+            }
+        )
+        self.assertEqual(
+            embed_multi.description,
+            '>>> ### "Indice multi-mots" (5, 3)',
+        )
 
 
 if __name__ == "__main__":

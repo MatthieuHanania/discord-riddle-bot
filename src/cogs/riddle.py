@@ -10,6 +10,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from src.ui.riddle_views import RiddleConfigModal, RiddleView
+from src.utils.riddle import format_riddle_display
 
 if TYPE_CHECKING:
     from src.bot import RiddleBot
@@ -25,12 +26,14 @@ class RiddleCog(commands.Cog, name="Énigme"):
 
     def build_riddle_embed(self, guild_data: dict[str, Any]) -> discord.Embed:
         """Constructs the standard riddle embed card from guild state."""
-        riddle_text = guild_data.get("riddle_text", "Aucune énigme configurée.")
+        riddle_text = str(guild_data.get("riddle_text", "Aucune énigme configurée."))
+        riddle_answer = str(guild_data.get("riddle_answer", ""))
+        formatted_riddle = format_riddle_display(riddle_text, riddle_answer)
         targets = set(guild_data.get("target_user_ids", []))
 
         embed = discord.Embed(
             title="🧩 Énigme en cours",
-            description=f">>> ### \"{riddle_text}\"",
+            description=f">>> ### {formatted_riddle}",
             color=discord.Color.blurple(),
         )
 
