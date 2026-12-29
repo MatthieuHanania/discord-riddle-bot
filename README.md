@@ -24,12 +24,10 @@ Features **pure Slash Commands (`/`)**, **Interactive Buttons & Modal pop-ups** 
   - Add, remove, list, or clear targeted players per server (`/spy add`, `/spy remove`, `/spy list`, `/spy clear`).
   - Automatically removes a player from the remaining target list as soon as they find the right answer and announces their progress in the channel.
   - **Guild-Isolated Persistence:** Each Discord server has its own state stored asynchronously in `data/guilds/<guild_id>.json`.
-- 🔥 **Fun & Roasts (`/roast`):**
-  - Roasts a friend with a randomized punchline loaded from `data/roasts.json`.
 - 🏗️ **Clean Architecture & Automated Tests:**
   - Subclassed `commands.Bot` (`RiddleBot`) with asynchronous `setup_hook` and persistent `discord.ui.View` registration across restarts.
-  - Feature modularity using **Cogs** (`cogs/riddle.py`, `cogs/spy.py`, `cogs/roast.py`, `cogs/general.py`).
-  - Dedicated non-blocking **Services** (`StorageService`, `RoastService`).
+  - Feature modularity using **Cogs** (`cogs/riddle.py`, `cogs/spy.py`, `cogs/general.py`).
+  - Dedicated non-blocking **Services** (`StorageService`).
   - Unit test suite (`tests/`) and GitHub Actions CI pipeline.
 
 ---
@@ -52,8 +50,7 @@ BotDiscord/
 │   ├── bot.py                  # Custom RiddleBot subclass (setup_hook, persistent views & tree sync)
 │   │
 │   ├── services/               # Asynchronous service layer
-│   │   ├── storage.py          # Guild-isolated async JSON storage (riddles, clues, targets)
-│   │   └── roast_service.py    # Punchlines & roasts manager
+│   │   └── storage.py          # Guild-isolated async JSON storage (riddles, clues, targets)
 │   │
 │   ├── ui/                     # Discord UI components
 │   │   └── riddle_views.py     # Persistent RiddleView buttons (clues & rules) & RiddleAnswerModal
@@ -61,12 +58,10 @@ BotDiscord/
 │   └── cogs/                   # Modular feature extensions
 │       ├── general.py          # /help, /ping, and @Bot mentionsync
 │       ├── riddle.py           # /riddle, /answer, /riddle_set, /riddle_edit
-│       ├── spy.py              # /spy (add, remove, list, clear)
-│       └── roast.py            # /roast
+│       └── spy.py              # /spy (add, remove, list, clear)
 │
 ├── data/                       # Runtime data
-│   ├── guilds/                 # Per-guild JSON state storage (auto-created, git-ignored)
-│   └── roasts.json             # Curated French punchlines list
+│   └── guilds/                 # Per-guild JSON state storage (auto-created, git-ignored)
 │
 ├── tests/                      # Automated unit tests
 │   ├── test_riddle.py          # Riddle storage, clue editing & dynamic UI button tests
@@ -131,7 +126,7 @@ The project includes a `requirements.txt` and `main.py` at the root so it can be
 1. **Create a Server on Wispbyte:**
    - Select **Python** as the server environment.
 2. **Deploy the Code:**
-   - Either connect/pull your GitHub repository (`main` branch) via the **Git** tab, or upload the project files (`main.py`, `requirements.txt`, `src/`, `data/roasts.json`) in the **Files** tab.
+   - Either connect/pull your GitHub repository (`main` branch) via the **Git** tab, or upload the project files (`main.py`, `requirements.txt`, `src/`) in the **Files** tab.
 3. **Configure the `.env` File:**
    - In the Wispbyte **Files** tab, create a new file named `.env` at the root directory containing:
      ```env
@@ -144,12 +139,12 @@ The project includes a `requirements.txt` and `main.py` at the root so it can be
    - Go to the **Console** tab and click **Start** (or **Restart** after pulling new updates).
    - You should see:
      ```text
-     [INFO] riddlebot.bot: Slash commands synced globally: 8 commands
+     [INFO] riddlebot.bot: Slash commands synced globally: 7 commands
      [INFO] riddlebot.bot: Logged in as ...
      ```
 
 > **💡 Tip — Updating or Resetting Server Data on Wispbyte:**  
-> Server riddles and target lists are saved in `data/guilds/<guild_id>.json` so your active riddle survives bot restarts and Git updates. If you ever want to wipe a server's state from scratch on Wispbyte, delete the corresponding JSON file inside `data/guilds/` (keep `data/roasts.json`!) and click **Restart** in the Console.
+> Server riddles and target lists are saved in `data/guilds/<guild_id>.json` so your active riddle survives bot restarts and Git updates. If you ever want to wipe a server's state from scratch on Wispbyte, delete the corresponding JSON file inside `data/guilds/` and click **Restart** in the Console.
 
 ---
 
@@ -165,6 +160,5 @@ The project includes a `requirements.txt` and `main.py` at the root so it can be
 | **`/spy remove <@Membre>`** | Everyone | Removes a user from the target list. |
 | **`/spy list`** | Everyone | Lists all users currently targeted by the active riddle. |
 | **`/spy clear`** | Everyone | Clears the entire target list for the current server. |
-| **`/roast <@Membre>`** | Everyone | Sends a randomized humorous punchline to a friend. |
 | **`/help`** | Everyone | Displays the complete interactive bot guide and command list. |
 | **`/ping`** | Everyone | Displays bot latency and Discord API connectivity status. |

@@ -30,7 +30,7 @@ class GeneralCog(commands.Cog, name="Général"):
         embed = discord.Embed(
             title="🤖 **RiddleBot — Guide & Commandes**",
             description=(
-                "Bienvenue sur **RiddleBot** ! Un bot moderne d'énigmes interactives et de divertissement.\n"
+                "Bienvenue sur **RiddleBot** ! Un bot moderne d'énigmes interactives.\n"
                 "Toutes les fonctionnalités s'utilisent via les commandes slash (`/`)."
             ),
             color=discord.Color.blue(),
@@ -60,13 +60,7 @@ class GeneralCog(commands.Cog, name="Général"):
         )
 
         embed.add_field(
-            name="🔥 3. Fun & Clash",
-            value="• `/roast @Membre` : Envoie une punchline amicale et percutante !",
-            inline=False,
-        )
-
-        embed.add_field(
-            name="⚙️ 4. Diagnostic & Admin",
+            name="⚙️ 3. Diagnostic & Admin",
             value=(
                 "• `/ping` : Affiche la latence du bot et l'état de connexion.\n"
                 "• `!sync` : Force la synchronisation des commandes slash."

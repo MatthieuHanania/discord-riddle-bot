@@ -41,14 +41,11 @@ jobs:
           import asyncio
           from src.bot import RiddleBot
           from src.services.storage import StorageService
-          from src.services.roast_service import RoastService
 
           async def check():
               storage = StorageService()
-              roasts = RoastService()
-              assert roasts.count() > 0, 'Roasts list should not be empty'
               bot = RiddleBot()
-              for cog in ['src.cogs.general', 'src.cogs.riddle', 'src.cogs.spy', 'src.cogs.roast']:
+              for cog in ['src.cogs.general', 'src.cogs.riddle', 'src.cogs.spy']:
                   await bot.load_extension(cog)
               print('All Cogs loaded successfully.')
 

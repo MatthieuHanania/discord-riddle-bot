@@ -14,7 +14,6 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 GUILDS_DIR = DATA_DIR / "guilds"
-ROASTS_FILE = DATA_DIR / "roasts.json"
 
 # Load local environment variables
 load_dotenv(dotenv_path=BASE_DIR / ".env")

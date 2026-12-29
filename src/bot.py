@@ -8,7 +8,6 @@ from discord import app_commands
 from discord.ext import commands
 
 from src.config import config
-from src.services.roast_service import RoastService
 from src.services.storage import StorageService
 from src.ui.riddle_views import RiddleView
 
@@ -18,12 +17,11 @@ INITIAL_EXTENSIONS = [
     "src.cogs.general",
     "src.cogs.riddle",
     "src.cogs.spy",
-    "src.cogs.roast",
 ]
 
 
 class RiddleBot(commands.Bot):
-    """Modern modular Discord Bot managing riddles, target tracking, and roasts."""
+    """Modern modular Discord Bot managing riddles and target tracking."""
 
     def __init__(self) -> None:
         intents = discord.Intents.default()
@@ -36,7 +34,6 @@ class RiddleBot(commands.Bot):
         )
 
         self.storage = StorageService()
-        self.roasts = RoastService()
 
     async def setup_hook(self) -> None:
         """Called before the bot logs in. Loads cogs, persistent views, and syncs tree."""
