@@ -10,6 +10,7 @@ from discord.ext import commands
 from src.config import config
 from src.services.storage import StorageService
 from src.ui.riddle_views import RiddleView
+from src.utils.riddle import RIDDLE_TYPE_CLASSIC, RIDDLE_TYPE_DOUBLE_DEF
 
 logger = logging.getLogger("riddlebot.bot")
 
@@ -48,7 +49,8 @@ class RiddleBot(commands.Bot):
                 logger.error("Failed to load extension %s: %s", extension, e, exc_info=True)
 
         # Register persistent UI views so buttons work even after a restart
-        self.add_view(RiddleView(self))
+        self.add_view(RiddleView(self, riddle_type=RIDDLE_TYPE_CLASSIC))
+        self.add_view(RiddleView(self, riddle_type=RIDDLE_TYPE_DOUBLE_DEF))
 
         # Register tree error handler
         self.tree.on_error = self.on_app_command_error

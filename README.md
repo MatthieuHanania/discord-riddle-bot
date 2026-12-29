@@ -14,11 +14,14 @@ Features **pure Slash Commands (`/`)**, **Interactive Buttons & Modal pop-ups** 
 ## ✨ Features
 
 - 🧩 **Interactive Riddles (`/riddle`):**
-  - Sends a styled card with the active riddle and targeted players (or a clean empty-state prompt if no riddle is configured yet).
+  - Sends a styled card with the active riddle, automatic answer letter-count enumeration — e.g. `"Petit bateau, palindrome" (5)` or `(5, 3)` for multi-word answers — and targeted players (or a clean empty-state prompt if no riddle is configured yet).
+  - **Two Riddle Modes:**
+    - **Classique:** `Définition`, `Indicateurs`, and `Fodder` clue buttons.
+    - **Double définition:** `Définition 1` and `Définition 2` clue buttons only.
   - **"🔑 Proposer une réponse" Button:** Opens a private Discord Modal window to submit guesses discreetly.
-  - **"📖 Définition", "🔍 Indicateurs", "🧩 Fodder" Buttons:** Players can reveal breakdown clues privately via ephemeral messages without spoiling the puzzle for others. Buttons automatically enable or disable depending on which clues are configured!
-  - **Dynamic Real-Time Clue Updates (`/riddle_edit`):** Opens a pre-filled Discord Modal popup displaying all current riddle fields (`Énoncé`, `Réponse`, `Définition`, `Indicateurs`, `Fodder`). Edit any field directly and the active riddle card and its buttons update live in the Discord channel!
-  - **Interactive Configuration (`/riddle_set`):** Opens a clean Discord Modal form to configure a new riddle and its clues without typing long command arguments.
+  - **Spoiler-Free Clue Buttons:** Buttons automatically adapt to the riddle mode and enable/disable depending on which clues are configured.
+  - **Dynamic Real-Time Clue Updates (`/riddle_edit [mode]`):** Opens a pre-filled Discord Modal popup displaying all current riddle fields for the active mode (and optionally lets you switch between `Classique` and `Double définition`). Edit any field directly and the active riddle card and its buttons update live in the Discord channel!
+  - **Interactive Configuration (`/riddle_set [mode]`):** Opens a clean Discord Modal form to configure a new riddle in either `Classique` (default) or `Double définition` mode without typing long command arguments.
   - **Anti-Cheat / Anti-Spoiler:** Guesses submitted through the modal, `/answer`, and clue buttons are handled privately with ephemeral responses so no one can copy or leak answers.
 - 🎯 **Target Player Management (`/spy`):**
   - Add, remove, list, or clear targeted players per server (`/spy add`, `/spy remove`, `/spy list`, `/spy clear`).
@@ -53,7 +56,11 @@ BotDiscord/
 │   │   └── storage.py          # Guild-isolated async JSON storage (riddles, clues, targets)
 │   │
 │   ├── ui/                     # Discord UI components
-│   │   └── riddle_views.py     # Persistent RiddleView buttons (clues & rules) & RiddleAnswerModal
+│   │   └── riddle_views.py     # Persistent RiddleView buttons (classic & double-def) & modals
+│   │
+│   ├── utils/                  # Shared helpers & constants
+│   │   ├── __init__.py
+│   │   └── riddle.py           # Riddle mode constants & answer letter-count formatter
 │   │
 │   └── cogs/                   # Modular feature extensions
 │       ├── general.py          # /help, /ping, and @Bot mentionsync
@@ -154,8 +161,8 @@ The project includes a `requirements.txt` and `main.py` at the root so it can be
 | :--- | :--- | :--- |
 | **`/riddle`** | Everyone | Displays the interactive riddle card with targeted mentions and clue/answer buttons. |
 | **`/answer <réponse>`** | Everyone | Submits a riddle answer directly via Slash command (private/ephemeral). |
-| **`/riddle_set`** | Manage Messages | Opens an interactive modal popup to configure a new riddle, its secret answer, and its breakdown clues. |
-| **`/riddle_edit`** | Manage Messages | Opens a modal popup pre-filled with the current riddle and clues so you can easily modify any field and update the active card live. |
+| **`/riddle_set [mode]`** | Manage Messages | Opens an interactive modal popup to configure a new riddle (`Classique` or `Double définition`). |
+| **`/riddle_edit [mode]`** | Manage Messages | Opens a modal popup pre-filled with the current riddle and clues (optionally switching mode) and updates the active card live. |
 | **`/spy add <@Membre>`** | Everyone | Adds a user to the riddle target list for this server. |
 | **`/spy remove <@Membre>`** | Everyone | Removes a user from the target list. |
 | **`/spy list`** | Everyone | Lists all users currently targeted by the active riddle. |

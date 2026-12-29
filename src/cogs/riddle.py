@@ -10,12 +10,27 @@ from discord import app_commands
 from discord.ext import commands
 
 from src.ui.riddle_views import RiddleConfigModal, RiddleView
-from src.utils.riddle import format_riddle_display
+from src.utils.riddle import (
+    RIDDLE_TYPE_CLASSIC,
+    RIDDLE_TYPE_DOUBLE_DEF,
+    format_riddle_display,
+)
 
 if TYPE_CHECKING:
     from src.bot import RiddleBot
 
 logger = logging.getLogger("riddlebot.cogs.riddle")
+
+RIDDLE_MODE_CHOICES = [
+    app_commands.Choice(
+        name="Classique (Définition + Indicateurs + Fodder)",
+        value=RIDDLE_TYPE_CLASSIC,
+    ),
+    app_commands.Choice(
+        name="Double définition (2 Définitions)",
+        value=RIDDLE_TYPE_DOUBLE_DEF,
+    ),
+]
 
 
 class RiddleCog(commands.Cog, name="Énigme"):
@@ -122,10 +137,13 @@ class RiddleCog(commands.Cog, name="Énigme"):
         name="riddle_set",
         description="Ouvre une fenêtre pour définir une nouvelle énigme et ses indices.",
     )
+    @app_commands.describe(mode="Type d'énigme (Classique ou Double définition)")
+    @app_commands.choices(mode=RIDDLE_MODE_CHOICES)
     @app_commands.checks.has_permissions(manage_messages=True)
     async def set_riddle(
         self,
         interaction: discord.Interaction,
+        mode: app_commands.Choice[str] | None = None,
     ) -> None:
         """Ouvre le formulaire pop-up permettant de configurer une nouvelle énigme."""
         if not interaction.guild_id:
@@ -134,17 +152,21 @@ class RiddleCog(commands.Cog, name="Énigme"):
             )
             return
 
-        modal = RiddleConfigModal(self.bot, is_edit=False)
+        selected_type = mode.value if mode else RIDDLE_TYPE_CLASSIC
+        modal = RiddleConfigModal(self.bot, is_edit=False, riddle_type=selected_type)
         await interaction.response.send_modal(modal)
 
     @app_commands.command(
         name="riddle_edit",
         description="Ouvre une fenêtre pré-remplie pour modifier l'énigme et ses indices.",
     )
+    @app_commands.describe(mode="Permet de changer le type d'énigme (optionnel)")
+    @app_commands.choices(mode=RIDDLE_MODE_CHOICES)
     @app_commands.checks.has_permissions(manage_messages=True)
     async def edit_riddle(
         self,
         interaction: discord.Interaction,
+        mode: app_commands.Choice[str] | None = None,
     ) -> None:
         """Ouvre le formulaire pop-up pré-rempli avec les paramètres actuels de l'énigme."""
         if not interaction.guild_id:
@@ -154,7 +176,17 @@ class RiddleCog(commands.Cog, name="Énigme"):
             return
 
         guild_data = await self.bot.storage.get_guild_data(interaction.guild_id)
-        modal = RiddleConfigModal(self.bot, guild_data=guild_data, is_edit=True)
+        selected_type = (
+            mode.value
+            if mode
+            else str(guild_data.get("riddle_type", RIDDLE_TYPE_CLASSIC))
+        )
+        modal = RiddleConfigModal(
+            self.bot,
+            guild_data=guild_data,
+            is_edit=True,
+            riddle_type=selected_type,
+        )
         await interaction.response.send_modal(modal)
 
     @app_commands.command(

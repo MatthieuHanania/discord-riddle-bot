@@ -13,6 +13,11 @@ from pathlib import Path
 from typing import Any
 
 from src.config import GUILDS_DIR, config
+from src.utils.riddle import (
+    RIDDLE_TYPE_CLASSIC,
+    RIDDLE_TYPE_DOUBLE_DEF,
+    VALID_RIDDLE_TYPES,
+)
 
 logger = logging.getLogger("riddlebot.storage")
 
@@ -34,10 +39,12 @@ class StorageService:
     def _create_default_guild_data(self) -> dict[str, Any]:
         """Creates an empty state dictionary for a new guild."""
         return {
+            "riddle_type": RIDDLE_TYPE_CLASSIC,
             "riddle_text": config.default_riddle_text,
             "riddle_answer": config.default_riddle_answer,
             "target_user_ids": [],
             "definition": "",
+            "definition_2": "",
             "indicators": "",
             "fodder": "",
             "last_channel_id": None,
@@ -57,10 +64,14 @@ class StorageService:
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+                data.setdefault("riddle_type", RIDDLE_TYPE_CLASSIC)
+                if data.get("riddle_type") not in VALID_RIDDLE_TYPES:
+                    data["riddle_type"] = RIDDLE_TYPE_CLASSIC
                 data.setdefault("riddle_text", config.default_riddle_text)
                 data.setdefault("riddle_answer", config.default_riddle_answer)
                 data.setdefault("target_user_ids", [])
                 data.setdefault("definition", "")
+                data.setdefault("definition_2", "")
                 data.setdefault("indicators", "")
                 data.setdefault("fodder", "")
                 data.setdefault("last_channel_id", None)
@@ -109,16 +120,30 @@ class StorageService:
         definition: str = "",
         indicators: str = "",
         fodder: str = "",
+        riddle_type: str = RIDDLE_TYPE_CLASSIC,
+        definition_2: str = "",
     ) -> None:
         """Sets a new riddle and hints for the specified guild."""
+        if riddle_type not in VALID_RIDDLE_TYPES:
+            raise ValueError(f"Invalid riddle_type: {riddle_type}")
+
         data = await self.get_guild_data(guild_id)
+        data["riddle_type"] = riddle_type
         data["riddle_text"] = text.strip()
         data["riddle_answer"] = answer.strip()
         data["definition"] = definition.strip()
-        data["indicators"] = indicators.strip()
-        data["fodder"] = fodder.strip()
+
+        if riddle_type == RIDDLE_TYPE_DOUBLE_DEF:
+            data["definition_2"] = definition_2.strip()
+            data["indicators"] = ""
+            data["fodder"] = ""
+        else:
+            data["indicators"] = indicators.strip()
+            data["fodder"] = fodder.strip()
+            data["definition_2"] = ""
+
         await self.save_guild_data(guild_id)
-        logger.info("Updated riddle for guild %s", guild_id)
+        logger.info("Updated riddle for guild %s (mode=%s)", guild_id, riddle_type)
 
     async def set_last_riddle_message(
         self, guild_id: int, channel_id: int, message_id: int
